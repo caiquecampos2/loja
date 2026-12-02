@@ -7,6 +7,36 @@
     <link rel="stylesheet" href="loja.css">
 </head>
 <body>
+    <header class="topbar">
+        <a class="brand" href="#" aria-label="Página inicial da Yume Mangás">
+            <span class="brand-mark" aria-hidden="true">Y</span>
+            <span>Yume Mangás</span>
+        </a>
+        <nav class="nav-links" aria-label="Navegação principal">
+            <a href="#produtos">Produtos</a>
+            <a href="#rodape">Contato</a>
+        </nav>
+        <button class="cart-button" type="button" aria-label="Abrir carrinho">
+            Carrinho <span class="cart-count">0</span>
+        </button>
+    </header>
+
+    <dialog class="cart-panel" aria-labelledby="cart-title">
+        <div class="cart-header">
+            <div>
+                <p class="eyebrow">Sua seleção</p>
+                <h2 id="cart-title">Meu carrinho</h2>
+            </div>
+            <button class="cart-close" type="button" aria-label="Fechar carrinho">&times;</button>
+        </div>
+        <div class="cart-items" aria-live="polite"></div>
+        <p class="cart-empty">Seu carrinho está vazio. Explore a coleção e escolha sua próxima leitura.</p>
+        <div class="cart-footer">
+            <p>Total <strong class="cart-total">R$ 0,00</strong></p>
+            <button class="cart-continue" type="button">Continuar comprando</button>
+        </div>
+    </dialog>
+
     <div vw class="enabled">
     <div vw-access-button class="active"></div>
     <div vw-plugin-wrapper>
@@ -18,12 +48,19 @@
     new window.VLibras.Widget('https://vlibras.gov.br/app');
   </script>
     <section class="banner">
-        <h1>Bem-vindo à nossa loja de Mangás!</h1>
-        <p>Explore os melhores mangás para todos os gostos!</p>
+        <div class="banner-content">
+            <p class="eyebrow">Novidades toda semana</p>
+            <h1>Sua próxima história começa aqui.</h1>
+            <p>Seleção especial de mangás para cada leitor, com edição cuidada e entrega rápida.</p>
+            <a class="banner-button" href="#produtos">Ver coleção</a>
+        </div>
     </section>
 
-    <section class="produtos">
-        <h2>Produtos</h2>
+    <section class="produtos" id="produtos">
+        <div class="section-heading">
+            <p class="eyebrow">Nossa seleção</p>
+            <h2>Produtos em destaque</h2>
+        </div>
         <div class="produtos-container">
        
             <div class="produto">
@@ -111,7 +148,7 @@
 
 
             <div class="produto">
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuwQuD1WgJBuObqmU3qdVTdXg247p3uEd3FA&s" alt="Mangá 10">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRycil4oyBAk7o3G7-40W2tPg22457bAbmhC32r8IYRNA&s=10" alt="Mangá 10">
                 <h3>Jujutsu Kaisen</h3>
                 <p class="descricao">Yuji Itadori, um estudante que se envolve no mundo das artes negras depois de engolir um dedo de um demônio, com o objetivo de exterminar maldições.</p>
                 <p class="preco">R$ 70,00</p>
@@ -136,13 +173,140 @@
         </div>
     </section>
 
-   
-    
-
-
-    <footer>
-        <p>&copy; 2024 Loja de Mangás. Todos os direitos reservados.</p>
+    <footer id="rodape">
+        <p>&copy; 2026 Yume Mangás. Todos os direitos reservados.</p>
     </footer>
+
+    <script>
+        const cartCount = document.querySelector(".cart-count");
+        const cartPanel = document.querySelector(".cart-panel");
+        const cartItems = document.querySelector(".cart-items");
+        const cartEmpty = document.querySelector(".cart-empty");
+        const cartTotal = document.querySelector(".cart-total");
+        const cart = new Map();
+        const money = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        function renderCart() {
+            cartItems.replaceChildren();
+            let itemCount = 0;
+            let total = 0;
+
+            cart.forEach((item, id) => {
+                itemCount += item.quantity;
+                total += item.price * item.quantity;
+
+                const row = document.createElement("article");
+                row.className = "cart-item";
+
+                const image = document.createElement("img");
+                image.src = item.image;
+                image.alt = "";
+
+                const details = document.createElement("div");
+                details.className = "cart-item-details";
+
+                const title = document.createElement("h3");
+                title.textContent = item.title;
+
+                const price = document.createElement("p");
+                price.textContent = money.format(item.price);
+
+                const controls = document.createElement("div");
+                controls.className = "cart-item-controls";
+                controls.dataset.id = id;
+
+                const decrease = document.createElement("button");
+                decrease.type = "button";
+                decrease.dataset.action = "decrease";
+                decrease.setAttribute("aria-label", `Diminuir quantidade de ${item.title}`);
+                decrease.textContent = "−";
+
+                const quantity = document.createElement("span");
+                quantity.textContent = item.quantity;
+
+                const increase = document.createElement("button");
+                increase.type = "button";
+                increase.dataset.action = "increase";
+                increase.setAttribute("aria-label", `Aumentar quantidade de ${item.title}`);
+                increase.textContent = "+";
+
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.dataset.action = "remove";
+                remove.className = "cart-remove";
+                remove.textContent = "Remover";
+
+                controls.append(decrease, quantity, increase, remove);
+                details.append(title, price, controls);
+                row.append(image, details);
+                cartItems.append(row);
+            });
+
+            cartCount.textContent = itemCount;
+            cartTotal.textContent = money.format(total);
+            cartEmpty.hidden = cart.size > 0;
+        }
+
+        document.querySelector(".cart-button").addEventListener("click", () => {
+            cartPanel.showModal();
+        });
+
+        document.querySelector(".cart-close").addEventListener("click", () => {
+            cartPanel.close();
+        });
+
+        document.querySelector(".cart-continue").addEventListener("click", () => {
+            cartPanel.close();
+        });
+
+        const products = document.querySelectorAll(".produto");
+        products.forEach((product) => {
+            product.querySelector("button").type = "button";
+        });
+
+        document.querySelector(".produtos-container").addEventListener("click", (event) => {
+            const button = event.target.closest(".produto button");
+            if (!button) return;
+
+            const product = button.closest(".produto");
+            const id = Array.prototype.indexOf.call(products, product);
+            const priceText = product.querySelector(".preco").textContent;
+            const item = cart.get(id) || {
+                title: product.querySelector("h3").textContent.trim(),
+                image: product.querySelector("img").src,
+                price: Number(priceText.replace(/[^\d,]/g, "").replace(",", ".")),
+                quantity: 0
+            };
+
+            item.quantity += 1;
+            cart.set(id, item);
+            renderCart();
+        });
+
+        cartItems.addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-action]");
+            if (!button) return;
+
+            const id = Number(button.parentElement.dataset.id);
+            const item = cart.get(id);
+            if (!item) return;
+
+            if (button.dataset.action === "increase") item.quantity += 1;
+            if (button.dataset.action === "decrease") item.quantity -= 1;
+            if (button.dataset.action === "remove" || item.quantity <= 0) cart.delete(id);
+
+            renderCart();
+        });
+
+        cartPanel.addEventListener("click", (event) => {
+            if (event.target === cartPanel) cartPanel.close();
+        });
+
+        renderCart();
+    </script>
     
 </body>
 </html>
